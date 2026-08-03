@@ -1,0 +1,377 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+  <title>GutSense AI · Pathogenic Gut Activity Detection</title>
+  <meta name="description" content="AI-powered gut sound analysis system that detects pathogenic gut activity from digestive acoustic signals using signal processing and machine learning." />
+  <link rel="preconnect" href="https://fonts.googleapis.com" />
+  <link href="https://fonts.googleapis.com/css2?family=Inter:wght@300;400;500;600;700;800&family=JetBrains+Mono:wght@400;500&display=swap" rel="stylesheet" />
+  <link rel="stylesheet" href="{{ url_for('static', filename='style.css') }}" />
+</head>
+<body>
+
+<!-- ░░░ HEADER ░░░ -->
+<header class="site-header">
+  <div class="header-inner">
+    <div class="logo">
+      <div class="logo-icon">
+        <svg viewBox="0 0 32 32" fill="none" xmlns="http://www.w3.org/2000/svg">
+          <circle cx="16" cy="16" r="14" stroke="url(#grad1)" stroke-width="2"/>
+          <path d="M8 16 Q12 8 16 16 Q20 24 24 16" stroke="#00d4ff" stroke-width="2.2" stroke-linecap="round" fill="none"/>
+          <defs>
+            <linearGradient id="grad1" x1="0" y1="0" x2="32" y2="32">
+              <stop offset="0%" stop-color="#00d4ff"/>
+              <stop offset="100%" stop-color="#7c3aed"/>
+            </linearGradient>
+          </defs>
+        </svg>
+      </div>
+      <span class="logo-text">GutSense <span class="logo-ai">AI</span></span>
+    </div>
+    <nav class="header-nav">
+      <a href="#upload-section">Analyze</a>
+      <a href="#explanation-section">About</a>
+      <span class="badge-demo">Demo v1.0</span>
+    </nav>
+  </div>
+</header>
+
+<!-- ░░░ HERO SECTION ░░░ -->
+<section class="hero">
+  <div class="hero-bg-grid"></div>
+  <div class="hero-orb hero-orb-1"></div>
+  <div class="hero-orb hero-orb-2"></div>
+
+  <div class="hero-content">
+    <div class="hero-badge">
+      <span class="pulse-dot"></span>
+      AI-Powered Acoustic Diagnostics
+    </div>
+    <h1 class="hero-title">
+      Pathogenic Gut Activity<br/>
+      <span class="gradient-text">Detection System</span>
+    </h1>
+    <p class="hero-subtitle">
+      Upload a digestive gut sound recording in <code>.wav</code> format.
+      Our system analyses the acoustic signal using <strong>signal processing</strong>
+      &amp; <strong>machine learning</strong> to detect potential pathogenic activity.
+    </p>
+
+    <!-- STATS ROW -->
+    <div class="hero-stats">
+      <div class="stat-card">
+        <span class="stat-value">13</span>
+        <span class="stat-label">MFCC Features</span>
+      </div>
+      <div class="stat-card">
+        <span class="stat-value">7+</span>
+        <span class="stat-label">Acoustic Metrics</span>
+      </div>
+      <div class="stat-card">
+        <span class="stat-value">2</span>
+        <span class="stat-label">Activity Classes</span>
+      </div>
+      <div class="stat-card">
+        <span class="stat-value">3</span>
+        <span class="stat-label">Risk Levels</span>
+      </div>
+    </div>
+  </div>
+</section>
+
+<!-- ░░░ UPLOAD SECTION ░░░ -->
+<section class="container" id="upload-section">
+  <div class="section-header">
+    <div class="step-badge">Step 1</div>
+    <h2 class="section-title">Upload Gut Sound Recording</h2>
+    <p class="section-desc">Select a <code>.wav</code> audio file captured from abdominal auscultation.</p>
+  </div>
+
+  <div class="upload-card" id="uploadCard">
+    <div class="upload-icon">
+      <svg viewBox="0 0 64 64" fill="none" xmlns="http://www.w3.org/2000/svg">
+        <rect width="64" height="64" rx="16" fill="url(#uploadBg)"/>
+        <path d="M32 42V24M32 24L24 32M32 24L40 32" stroke="#00d4ff" stroke-width="2.5" stroke-linecap="round" stroke-linejoin="round"/>
+        <path d="M20 46h24" stroke="#7c3aed" stroke-width="2.5" stroke-linecap="round"/>
+        <defs>
+          <linearGradient id="uploadBg" x1="0" y1="0" x2="64" y2="64">
+            <stop offset="0%" stop-color="#00d4ff" stop-opacity="0.12"/>
+            <stop offset="100%" stop-color="#7c3aed" stop-opacity="0.12"/>
+          </linearGradient>
+        </defs>
+      </svg>
+    </div>
+    <p class="upload-hint">Drag &amp; drop your <strong>.wav</strong> file here</p>
+    <p class="upload-sub">or click to browse · Max 50 MB</p>
+    <input type="file" id="audioInput" accept=".wav" hidden />
+    <button class="btn-primary" id="browseBtn" onclick="document.getElementById('audioInput').click()">
+      <svg width="18" height="18" viewBox="0 0 24 24" fill="none"><path d="M12 5v14M5 12l7-7 7 7" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"/></svg>
+      Choose .wav File
+    </button>
+    <div class="file-preview" id="filePreview" style="display:none;">
+      <div class="file-info">
+        <svg width="20" height="20" viewBox="0 0 24 24" fill="none"><path d="M13 2H6a2 2 0 00-2 2v16a2 2 0 002 2h12a2 2 0 002-2V9l-7-7z" stroke="#00d4ff" stroke-width="1.8"/><polyline points="13 2 13 9 20 9" stroke="#00d4ff" stroke-width="1.8"/></svg>
+        <span id="fileName" class="file-name">—</span>
+        <span id="fileSize" class="file-size">—</span>
+      </div>
+      <button class="btn-analyze" id="analyzeBtn">
+        <span id="analyzeBtnText">Analyze Audio</span>
+        <svg width="18" height="18" viewBox="0 0 24 24" fill="none"><path d="M5 12h14M12 5l7 7-7 7" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"/></svg>
+      </button>
+    </div>
+  </div>
+
+  <!-- ERROR TOAST -->
+  <div class="error-toast" id="errorToast" style="display:none;">
+    <svg width="18" height="18" viewBox="0 0 24 24" fill="none"><circle cx="12" cy="12" r="10" stroke="#ef4444" stroke-width="2"/><line x1="12" y1="8" x2="12" y2="12" stroke="#ef4444" stroke-width="2" stroke-linecap="round"/><line x1="12" y1="16" x2="12.01" y2="16" stroke="#ef4444" stroke-width="2" stroke-linecap="round"/></svg>
+    <span id="errorMsg">Error message here</span>
+  </div>
+</section>
+
+<!-- ░░░ LOADING OVERLAY ░░░ -->
+<div class="loading-overlay" id="loadingOverlay" style="display:none;">
+  <div class="loading-card">
+    <div class="spinner-ring">
+      <div class="spinner-inner"></div>
+    </div>
+    <p class="loading-title">Analysing Gut Acoustics…</p>
+    <div class="loading-steps" id="loadingSteps">
+      <div class="load-step active" data-step="0">⚙️ Loading audio file</div>
+      <div class="load-step" data-step="1">🔬 Applying bandpass filter</div>
+      <div class="load-step" data-step="2">📊 Extracting features (MFCC, ZCR…)</div>
+      <div class="load-step" data-step="3">🎨 Generating visualisations</div>
+      <div class="load-step" data-step="4">🤖 Running classification model</div>
+    </div>
+  </div>
+</div>
+
+<!-- ░░░ RESULTS ░░░ -->
+<div id="resultsSection" style="display:none;">
+
+  <!-- AUDIO PROCESSING SECTION -->
+  <section class="container" id="processing-section">
+    <div class="section-header">
+      <div class="step-badge">Step 2</div>
+      <h2 class="section-title">Audio Processing &amp; Visualisation</h2>
+      <p class="section-desc">Signal breakdown of the uploaded gut sound recording.</p>
+    </div>
+
+    <div class="audio-meta-row">
+      <div class="meta-chip">
+        <svg width="14" height="14" viewBox="0 0 24 24" fill="none"><path d="M13 2H6a2 2 0 00-2 2v16a2 2 0 002 2h12a2 2 0 002-2V9l-7-7z" stroke="#00d4ff" stroke-width="2"/><polyline points="13 2 13 9 20 9" stroke="#00d4ff" stroke-width="2"/></svg>
+        File: <strong id="resultFileName">—</strong>
+      </div>
+      <div class="meta-chip">
+        <svg width="14" height="14" viewBox="0 0 24 24" fill="none"><circle cx="12" cy="12" r="10" stroke="#7c3aed" stroke-width="2"/><polyline points="12 6 12 12 16 14" stroke="#7c3aed" stroke-width="2"/></svg>
+        Duration: <strong id="resultDuration">—</strong>
+      </div>
+      <div class="meta-chip">
+        <svg width="14" height="14" viewBox="0 0 24 24" fill="none"><path d="M9 19V6l12-3v13" stroke="#10b981" stroke-width="2"/><circle cx="6" cy="19" r="3" stroke="#10b981" stroke-width="2"/><circle cx="18" cy="16" r="3" stroke="#10b981" stroke-width="2"/></svg>
+        Sample Rate: <strong id="resultSR">—</strong>
+      </div>
+    </div>
+
+    <div class="chart-grid">
+      <div class="chart-card">
+        <div class="chart-label">Raw Waveform</div>
+        <img id="waveformImg" src="" alt="Waveform" class="chart-img" />
+      </div>
+      <div class="chart-card">
+        <div class="chart-label">Mel-Spectrogram</div>
+        <img id="spectrogramImg" src="" alt="Mel-Spectrogram" class="chart-img" />
+      </div>
+    </div>
+
+    <!-- FEATURE TABLE -->
+    <div class="feature-panel">
+      <div class="feature-panel-title">Extracted Acoustic Features</div>
+      <div class="feature-grid" id="featureGrid">
+        <!-- populated by JS -->
+      </div>
+    </div>
+  </section>
+
+  <!-- PREDICTION SECTION -->
+  <section class="container" id="prediction-section">
+    <div class="section-header">
+      <div class="step-badge">Step 3</div>
+      <h2 class="section-title">Prediction Result</h2>
+      <p class="section-desc">Classification output from the acoustic analysis model.</p>
+    </div>
+
+    <div class="prediction-grid">
+
+      <!-- MAIN RESULT CARD -->
+      <div class="result-card" id="resultCard">
+        <div class="result-icon-wrap" id="resultIconWrap">
+          <!-- icon injected by JS -->
+        </div>
+        <div class="result-label" id="resultLabel">—</div>
+        <div class="result-sublabel" id="resultSublabel">—</div>
+
+        <!-- CONFIDENCE BAR -->
+        <div class="confidence-wrap">
+          <div class="confidence-header">
+            <span>Confidence</span>
+            <span id="confidenceVal">—</span>
+          </div>
+          <div class="confidence-bar-bg">
+            <div class="confidence-bar-fill" id="confidenceBar" style="width:0%"></div>
+          </div>
+        </div>
+      </div>
+
+      <!-- RISK CARD -->
+      <div class="risk-card" id="riskCard">
+        <div class="risk-title">Risk Assessment</div>
+        <div class="risk-meter">
+          <div class="risk-level-row" id="riskLow">
+            <div class="risk-dot"></div>
+            <div class="risk-info">
+              <span class="risk-name">Low Risk</span>
+              <span class="risk-desc">Normal bowel sounds, no irregularity detected.</span>
+            </div>
+          </div>
+          <div class="risk-level-row" id="riskMod">
+            <div class="risk-dot"></div>
+            <div class="risk-info">
+              <span class="risk-name">Moderate Risk</span>
+              <span class="risk-desc">Irregular acoustic patterns; further evaluation advised.</span>
+            </div>
+          </div>
+          <div class="risk-level-row" id="riskHigh">
+            <div class="risk-dot"></div>
+            <div class="risk-info">
+              <span class="risk-name">High Risk</span>
+              <span class="risk-desc">Strong indicators of pathogenic activity detected.</span>
+            </div>
+          </div>
+        </div>
+        <div class="risk-badge-wrap">
+          <span class="risk-badge" id="riskBadge">—</span>
+        </div>
+      </div>
+
+      <!-- SCORE GAUGE -->
+      <div class="gauge-card">
+        <div class="gauge-title">Anomaly Score</div>
+        <div class="gauge-wrap">
+          <svg class="gauge-svg" viewBox="0 0 200 120" xmlns="http://www.w3.org/2000/svg">
+            <defs>
+              <linearGradient id="gaugeGrad" x1="0%" y1="0%" x2="100%" y2="0%">
+                <stop offset="0%"   stop-color="#10b981"/>
+                <stop offset="50%"  stop-color="#f59e0b"/>
+                <stop offset="100%" stop-color="#ef4444"/>
+              </linearGradient>
+            </defs>
+            <!-- Background arc -->
+            <path d="M 20 100 A 80 80 0 0 1 180 100" fill="none" stroke="#21262d" stroke-width="16" stroke-linecap="round"/>
+            <!-- Filled arc -->
+            <path id="gaugeArc" d="M 20 100 A 80 80 0 0 1 180 100" fill="none" stroke="url(#gaugeGrad)"
+                  stroke-width="16" stroke-linecap="round"
+                  stroke-dasharray="251.2" stroke-dashoffset="251.2"
+                  style="transition: stroke-dashoffset 1.2s ease;"/>
+            <text id="gaugeText" x="100" y="95" text-anchor="middle" fill="#e6edf3" font-size="28" font-family="Inter" font-weight="700">0</text>
+            <text x="100" y="115" text-anchor="middle" fill="#8b949e" font-size="12" font-family="Inter">/ 100</text>
+          </svg>
+        </div>
+        <div class="gauge-labels">
+          <span style="color:#10b981">Normal</span>
+          <span style="color:#ef4444">Pathogenic</span>
+        </div>
+      </div>
+
+    </div>
+  </section>
+
+  <!-- EXPLANATION SECTION -->
+  <section class="container" id="explanation-section">
+    <div class="section-header">
+      <div class="step-badge">About</div>
+      <h2 class="section-title">How It Works</h2>
+      <p class="section-desc">Technical overview of the acoustic analysis pipeline.</p>
+    </div>
+
+    <div class="explain-grid">
+      <div class="explain-card">
+        <div class="explain-icon" style="background:linear-gradient(135deg,#00d4ff22,#00d4ff11);">
+          <svg width="28" height="28" viewBox="0 0 24 24" fill="none"><path d="M9 19V6l12-3v13" stroke="#00d4ff" stroke-width="1.8"/><circle cx="6" cy="19" r="3" stroke="#00d4ff" stroke-width="1.8"/><circle cx="18" cy="16" r="3" stroke="#00d4ff" stroke-width="1.8"/></svg>
+        </div>
+        <h3>Audio Feature Extraction</h3>
+        <p>The system extracts <strong>13 MFCC coefficients</strong>, zero-crossing rate, spectral centroid, bandwidth, roll-off, flatness, and RMS energy from each gut sound recording after applying a <em>20–1000 Hz bandpass filter</em> to isolate physiologically relevant frequencies.</p>
+      </div>
+
+      <div class="explain-card">
+        <div class="explain-icon" style="background:linear-gradient(135deg,#7c3aed22,#7c3aed11);">
+          <svg width="28" height="28" viewBox="0 0 24 24" fill="none"><rect x="2" y="3" width="20" height="14" rx="2" stroke="#7c3aed" stroke-width="1.8"/><path d="M8 21h8M12 17v4" stroke="#7c3aed" stroke-width="1.8"/><path d="M7 8l3 3 2-2 3 3 2-2" stroke="#7c3aed" stroke-width="1.8" stroke-linecap="round"/></svg>
+        </div>
+        <h3>Signal Processing Pipeline</h3>
+        <p>Raw audio undergoes <strong>pre-processing</strong> (normalisation, mono conversion), <strong>band-pass filtering</strong> (Butterworth IIR), and <strong>short-time Fourier analysis</strong> before features are forwarded to the classifier. Mel-spectrograms provide a perceptually scaled time–frequency view.</p>
+      </div>
+
+      <div class="explain-card">
+        <div class="explain-icon" style="background:linear-gradient(135deg,#10b98122,#10b98111);">
+          <svg width="28" height="28" viewBox="0 0 24 24" fill="none"><path d="M12 2L2 7l10 5 10-5-10-5z" stroke="#10b981" stroke-width="1.8"/><path d="M2 17l10 5 10-5" stroke="#10b981" stroke-width="1.8"/><path d="M2 12l10 5 10-5" stroke="#10b981" stroke-width="1.8"/></svg>
+        </div>
+        <h3>Machine Learning Classification</h3>
+        <p>Features are passed to a <strong>rule-based demo classifier</strong> that mimics a trained scikit-learn model. In production, this is replaced by a <em>Random Forest</em> or <em>SVM</em> trained on labelled bowel-sound datasets, producing a binary label: <em>Normal</em> vs <em>Suspected Pathogenic</em>.</p>
+      </div>
+
+      <div class="explain-card">
+        <div class="explain-icon" style="background:linear-gradient(135deg,#f59e0b22,#f59e0b11);">
+          <svg width="28" height="28" viewBox="0 0 24 24" fill="none"><path d="M10.29 3.86L1.82 18a2 2 0 001.71 3h16.94a2 2 0 001.71-3L13.71 3.86a2 2 0 00-3.42 0z" stroke="#f59e0b" stroke-width="1.8"/><line x1="12" y1="9" x2="12" y2="13" stroke="#f59e0b" stroke-width="1.8" stroke-linecap="round"/><line x1="12" y1="17" x2="12.01" y2="17" stroke="#f59e0b" stroke-width="2.5" stroke-linecap="round"/></svg>
+        </div>
+        <h3>Medical Disclaimer</h3>
+        <p>⚠️ <strong>This system is for academic / demo purposes only and does NOT constitute a medical diagnosis.</strong> Results should not be used to make clinical decisions. Always consult a qualified healthcare professional for gut health concerns.</p>
+      </div>
+    </div>
+
+    <!-- PIPELINE FLOW -->
+    <div class="pipeline-strip">
+      <div class="pipe-step">
+        <div class="pipe-icon">🎙️</div>
+        <div class="pipe-label">WAV Upload</div>
+      </div>
+      <div class="pipe-arrow">→</div>
+      <div class="pipe-step">
+        <div class="pipe-icon">🔉</div>
+        <div class="pipe-label">Bandpass Filter</div>
+      </div>
+      <div class="pipe-arrow">→</div>
+      <div class="pipe-step">
+        <div class="pipe-icon">📈</div>
+        <div class="pipe-label">Feature Extraction</div>
+      </div>
+      <div class="pipe-arrow">→</div>
+      <div class="pipe-step">
+        <div class="pipe-icon">🤖</div>
+        <div class="pipe-label">ML Classifier</div>
+      </div>
+      <div class="pipe-arrow">→</div>
+      <div class="pipe-step">
+        <div class="pipe-icon">📋</div>
+        <div class="pipe-label">Prediction</div>
+      </div>
+    </div>
+  </section>
+
+</div><!-- /resultsSection -->
+
+<!-- ░░░ FOOTER ░░░ -->
+<footer class="site-footer">
+  <div class="footer-inner">
+    <div class="footer-logo">GutSense <span class="logo-ai">AI</span></div>
+    <p class="footer-text">
+      Minor Project · Pathogenic Gut Activity Detection from Digestive Acoustic Analysis<br/>
+      Built with Python · Flask · librosa · scikit-learn · matplotlib
+    </p>
+    <p class="footer-disclaimer">
+      For academic / demonstration purposes only. Not a certified medical device.
+    </p>
+  </div>
+</footer>
+
+<script src="{{ url_for('static', filename='script.js') }}"></script>
+</body>
+</html>
